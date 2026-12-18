@@ -69,6 +69,11 @@ class ProductProvider extends ChangeNotifier {
     }).toList();
   }
 
+  /// Clears the pending [favoriteErrorMessage] after it has been surfaced.
+  void clearFavoriteError() {
+    _favoriteErrorMessage = null;
+  }
+
   /// Toggles favorite status for [productId] and persists the updated set.
   ///
   /// Updates in-memory state immediately for responsive UI and rolls back if
@@ -155,4 +160,7 @@ class ProductProvider extends ChangeNotifier {
 
   /// Retries loading the initial catalog and favorites data.
   Future<void> retry() => loadInitialData();
+
+  /// Refreshes catalog and favorites data (used by pull-to-refresh).
+  Future<void> refresh() => loadInitialData();
 }

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../models/product.dart';
 import '../../providers/product_provider.dart';
 import '../widgets/category_filter_bar.dart';
+import '../widgets/state_views.dart';
 
 /// Displays full details for a selected [Product].
 class ProductDetailScreen extends StatelessWidget {
@@ -20,9 +21,12 @@ class ProductDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final provider = context.read<ProductProvider>();
     final isFavorite = context.select<ProductProvider, bool>(
-      (provider) => provider.isFavorite(product.id),
+      (p) => p.isFavorite(product.id),
     );
+    context.select<ProductProvider, String?>((p) => p.favoriteErrorMessage);
+    showPendingFavoriteError(context, provider);
 
     return Scaffold(
       appBar: AppBar(
@@ -129,10 +133,12 @@ class ProductDetailScreen extends StatelessWidget {
             color: Colors.amber.shade700,
           ),
         const SizedBox(width: 8),
-        Text(
-          '${rate.toStringAsFixed(1)} (${product.rating.count} reviews)',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        Flexible(
+          child: Text(
+            '${rate.toStringAsFixed(1)} (${product.rating.count} reviews)',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ],

@@ -48,6 +48,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<ProductProvider>();
     final colorScheme = Theme.of(context).colorScheme;
+    showPendingFavoriteError(context, provider);
 
     return Scaffold(
       appBar: AppBar(
@@ -132,22 +133,26 @@ class _ProductListScreenState extends State<ProductListScreen> {
                     final crossAxisCount =
                         _columnCountForWidth(constraints.maxWidth);
 
-                    return GridView.builder(
-                      padding: const EdgeInsets.all(12),
-                      itemCount: filteredProducts.length,
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: crossAxisCount,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
-                        childAspectRatio: 0.68,
+                    return RefreshIndicator(
+                      onRefresh: provider.refresh,
+                      child: GridView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.all(12),
+                        itemCount: filteredProducts.length,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: crossAxisCount,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 0.65,
+                        ),
+                        itemBuilder: (context, index) {
+                          final product = filteredProducts[index];
+                          return ProductCard(
+                            product: product,
+                            onTap: () => _openProductDetail(context, product),
+                          );
+                        },
                       ),
-                      itemBuilder: (context, index) {
-                        final product = filteredProducts[index];
-                        return ProductCard(
-                          product: product,
-                          onTap: () => _openProductDetail(context, product),
-                        );
-                      },
                     );
                   },
                 ),
@@ -180,6 +185,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
   }
 
   int _columnCountForWidth(double width) {
+    if (width >= 1200) return 5;
     if (width >= 900) return 4;
     if (width >= 600) return 3;
     return 2;

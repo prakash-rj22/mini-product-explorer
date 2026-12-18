@@ -112,10 +112,14 @@ class ProductCard extends StatelessWidget {
                         color: Colors.amber.shade700,
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        '${product.rating.rate.toStringAsFixed(1)} (${product.rating.count})',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                      Flexible(
+                        child: Text(
+                          '${product.rating.rate.toStringAsFixed(1)} (${product.rating.count})',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ],

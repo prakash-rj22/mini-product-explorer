@@ -1,5 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../providers/product_provider.dart';
+
+/// Surfaces any pending [ProductProvider.favoriteErrorMessage] once via SnackBar.
+void showPendingFavoriteError(BuildContext context, ProductProvider provider) {
+  final message = provider.favoriteErrorMessage;
+  if (message == null) return;
+
+  provider.clearFavoriteError();
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  });
+}
+
 /// Displays a centered progress indicator while data is loading.
 class LoadingStateView extends StatelessWidget {
   /// Optional status text shown beneath the spinner.
