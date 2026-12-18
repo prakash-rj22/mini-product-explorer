@@ -40,10 +40,18 @@ class EmptyStateView extends StatelessWidget {
   /// Optional icon displayed above [message].
   final IconData icon;
 
+  /// Optional action button label (for example, clearing filters).
+  final String? actionLabel;
+
+  /// Optional callback invoked when the action button is tapped.
+  final VoidCallback? onAction;
+
   const EmptyStateView({
     super.key,
     this.message = 'No products found.',
     this.icon = Icons.inventory_2_outlined,
+    this.actionLabel,
+    this.onAction,
   });
 
   @override
@@ -67,6 +75,13 @@ class EmptyStateView extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: 16),
+              OutlinedButton(
+                onPressed: onAction,
+                child: Text(actionLabel!),
+              ),
+            ],
           ],
         ),
       ),
