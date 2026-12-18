@@ -1,0 +1,123 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Displays a centered progress indicator while data is loading.
+class LoadingStateView extends StatelessWidget {
+  /// Optional status text shown beneath the spinner.
+  final String message;
+
+  const LoadingStateView({
+    super.key,
+    this.message = 'Loading products...',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              style: Theme.of(context).textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Displays a centered message when there are no items to show.
+class EmptyStateView extends StatelessWidget {
+  /// Explanation shown to the user.
+  final String message;
+
+  /// Optional icon displayed above [message].
+  final IconData icon;
+
+  const EmptyStateView({
+    super.key,
+    this.message = 'No products found.',
+    this.icon = Icons.inventory_2_outlined,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 56,
+              color: colorScheme.outline,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              message,
+              style: Theme.of(context).textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Displays an error message with an explicit Retry button.
+class ErrorStateView extends StatelessWidget {
+  /// User-readable error description.
+  final String message;
+
+  /// Callback invoked when the user taps Retry.
+  final VoidCallback onRetry;
+
+  const ErrorStateView({
+    super.key,
+    required this.message,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.error_outline,
+              size: 56,
+              color: colorScheme.error,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              message,
+              style: Theme.of(context).textTheme.bodyLarge,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Retry'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
