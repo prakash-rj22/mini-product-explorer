@@ -1,7 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../models/product.dart';
+import '../../providers/product_provider.dart';
 import '../widgets/category_filter_bar.dart';
 
 /// Displays full details for a selected [Product].
@@ -18,10 +20,25 @@ class ProductDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final isFavorite = context.select<ProductProvider, bool>(
+      (provider) => provider.isFavorite(product.id),
+    );
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Product Details'),
+        actions: [
+          IconButton(
+            tooltip:
+                isFavorite ? 'Remove from favorites' : 'Add to favorites',
+            icon: Icon(
+              isFavorite ? Icons.favorite : Icons.favorite_border,
+              color: isFavorite ? colorScheme.error : null,
+            ),
+            onPressed: () =>
+                context.read<ProductProvider>().toggleFavorite(product.id),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),

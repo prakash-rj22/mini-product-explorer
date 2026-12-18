@@ -10,11 +10,13 @@ class ProductProvider extends ChangeNotifier {
 
   bool _isLoading = false;
   String? _errorMessage;
+  String? _favoriteErrorMessage;
   List<Product> _products = const [];
   List<String> _categories = const [];
   Set<int> _favoriteIds = const {};
   String _searchQuery = '';
   String _selectedCategory = 'All';
+  bool _showFavoritesOnly = false;
 
   /// Creates a [ProductProvider] backed by [repository].
   ProductProvider({required this.repository});
@@ -22,8 +24,11 @@ class ProductProvider extends ChangeNotifier {
   /// Whether initial catalog data is currently being loaded.
   bool get isLoading => _isLoading;
 
-  /// Latest user-facing error message, or `null` when there is no error.
+  /// Latest catalog loading error message, or `null` when there is no error.
   String? get errorMessage => _errorMessage;
+
+  /// Latest favorites persistence error message, or `null` when none occurred.
+  String? get favoriteErrorMessage => _favoriteErrorMessage;
 
   /// All loaded products in their original order.
   List<Product> get products => List.unmodifiable(_products);
@@ -40,11 +45,21 @@ class ProductProvider extends ChangeNotifier {
   /// Currently selected category filter (`'All'` shows every category).
   String get selectedCategory => _selectedCategory;
 
-  /// Products matching both [selectedCategory] and case-insensitive [searchQuery].
+  /// Whether only favorited products should be shown.
+  bool get showFavoritesOnly => _showFavoritesOnly;
+
+  /// Returns `true` when [productId] is marked as a favorite.
+  bool isFavorite(int productId) => _favoriteIds.contains(productId);
+
+  /// Products matching favorites filter, [selectedCategory], and [searchQuery].
   List<Product> get filteredProducts {
     final normalizedQuery = _searchQuery.trim().toLowerCase();
 
     return _products.where((product) {
+      if (_showFavoritesOnly && !_favoriteIds.contains(product.id)) {
+        return false;
+      }
+
       final matchesCategory =
           _selectedCategory == 'All' || product.category == _selectedCategory;
       if (!matchesCategory) return false;
@@ -52,6 +67,31 @@ class ProductProvider extends ChangeNotifier {
       if (normalizedQuery.isEmpty) return true;
       return product.title.toLowerCase().contains(normalizedQuery);
     }).toList();
+  }
+
+  /// Toggles favorite status for [productId] and persists the updated set.
+  ///
+  /// Updates in-memory state immediately for responsive UI and rolls back if
+  /// persisting to local storage fails.
+  Future<void> toggleFavorite(int productId) async {
+    final previousFavorites = Set<int>.from(_favoriteIds);
+    final updatedFavorites = Set<int>.from(_favoriteIds);
+
+    if (!updatedFavorites.add(productId)) {
+      updatedFavorites.remove(productId);
+    }
+
+    _favoriteIds = updatedFavorites;
+    _favoriteErrorMessage = null;
+    notifyListeners();
+
+    try {
+      await repository.saveFavoriteIds(updatedFavorites);
+    } catch (_) {
+      _favoriteIds = previousFavorites;
+      _favoriteErrorMessage = 'Could not save favorites. Please try again.';
+      notifyListeners();
+    }
   }
 
   /// Updates [searchQuery] and notifies listeners when it changes.
@@ -68,11 +108,22 @@ class ProductProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Resets both search query and category filter back to their defaults.
+  /// Toggles whether only favorite products are displayed.
+  void toggleShowFavoritesOnly() {
+    _showFavoritesOnly = !_showFavoritesOnly;
+    notifyListeners();
+  }
+
+  /// Resets search query, category filter, and favorites-only filter.
   void clearFilters() {
-    if (_searchQuery.isEmpty && _selectedCategory == 'All') return;
+    if (_searchQuery.isEmpty &&
+        _selectedCategory == 'All' &&
+        !_showFavoritesOnly) {
+      return;
+    }
     _searchQuery = '';
     _selectedCategory = 'All';
+    _showFavoritesOnly = false;
     notifyListeners();
   }
 

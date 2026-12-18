@@ -1,7 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../models/product.dart';
+import '../../providers/product_provider.dart';
 
 /// Displays a single product summary inside the catalog grid.
 class ProductCard extends StatelessWidget {
@@ -21,6 +23,9 @@ class ProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final isFavorite = context.select<ProductProvider, bool>(
+      (provider) => provider.isFavorite(product.id),
+    );
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -31,23 +36,51 @@ class ProductCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: Container(
-                color: Colors.white,
-                padding: const EdgeInsets.all(12),
-                child: CachedNetworkImage(
-                  imageUrl: product.image,
-                  fit: BoxFit.contain,
-                  placeholder: (context, url) => const Center(
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                  errorWidget: (context, url, error) => Center(
-                    child: Icon(
-                      Icons.broken_image_outlined,
-                      size: 40,
-                      color: colorScheme.outline,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Container(
+                      color: Colors.white,
+                      padding: const EdgeInsets.all(12),
+                      child: CachedNetworkImage(
+                        imageUrl: product.image,
+                        fit: BoxFit.contain,
+                        placeholder: (context, url) => const Center(
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        errorWidget: (context, url, error) => Center(
+                          child: Icon(
+                            Icons.broken_image_outlined,
+                            size: 40,
+                            color: colorScheme.outline,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: IconButton(
+                      tooltip: isFavorite
+                          ? 'Remove from favorites'
+                          : 'Add to favorites',
+                      style: IconButton.styleFrom(
+                        backgroundColor:
+                            colorScheme.surface.withValues(alpha: 0.85),
+                      ),
+                      icon: Icon(
+                        isFavorite ? Icons.favorite : Icons.favorite_border,
+                        color: isFavorite
+                            ? colorScheme.error
+                            : colorScheme.onSurfaceVariant,
+                      ),
+                      onPressed: () => context
+                          .read<ProductProvider>()
+                          .toggleFavorite(product.id),
+                    ),
+                  ),
+                ],
               ),
             ),
             Padding(

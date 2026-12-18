@@ -47,10 +47,29 @@ class _ProductListScreenState extends State<ProductListScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ProductProvider>();
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mini Product Explorer'),
+        actions: [
+          IconButton(
+            tooltip: provider.showFavoritesOnly
+                ? 'Show all products'
+                : 'Show favorites only',
+            onPressed: provider.toggleShowFavoritesOnly,
+            icon: Badge.count(
+              count: provider.favoriteIds.length,
+              isLabelVisible: provider.favoriteIds.isNotEmpty,
+              child: Icon(
+                provider.showFavoritesOnly
+                    ? Icons.favorite
+                    : Icons.favorite_border,
+                color: provider.showFavoritesOnly ? colorScheme.error : null,
+              ),
+            ),
+          ),
+        ],
       ),
       body: _buildBody(context, provider),
     );
@@ -107,12 +126,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
         const SizedBox(height: 4),
         Expanded(
           child: filteredProducts.isEmpty
-              ? EmptyStateView(
-                  message: 'No products match your current search or filter.',
-                  icon: Icons.search_off,
-                  actionLabel: 'Clear filters',
-                  onAction: () => _clearAllFilters(provider),
-                )
+              ? _buildFilteredEmptyState(provider)
               : LayoutBuilder(
                   builder: (context, constraints) {
                     final crossAxisCount =
@@ -139,6 +153,29 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 ),
         ),
       ],
+    );
+  }
+
+  Widget _buildFilteredEmptyState(ProductProvider provider) {
+    if (provider.showFavoritesOnly && provider.favoriteIds.isEmpty) {
+      return EmptyStateView(
+        message:
+            'No favorite products yet. Tap the heart icon on any product to save it.',
+        icon: Icons.favorite_border,
+        actionLabel: 'Show all products',
+        onAction: () => _clearAllFilters(provider),
+      );
+    }
+
+    final emptyMessage = provider.showFavoritesOnly
+        ? 'No favorite products match your current search or category filter.'
+        : 'No products match your current search or filter.';
+
+    return EmptyStateView(
+      message: emptyMessage,
+      icon: Icons.search_off,
+      actionLabel: 'Clear filters',
+      onAction: () => _clearAllFilters(provider),
     );
   }
 
